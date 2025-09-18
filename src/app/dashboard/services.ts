@@ -2,9 +2,9 @@ import axios from "axios";
 
 export const getcalendarEvents = async () => {
   try {
-    const response = await axios.get("http://localhost:3001/events/today",{withCredentials:true});
-    const data = response.data;
-    return data.events;
+    const result = await axios.get("http://localhost:3001/events/today",{withCredentials:true});
+    return result.data.response;
+    
   } catch (error) {
     console.error("Error fetching calendar events:", error);
     return [];

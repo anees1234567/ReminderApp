@@ -1,13 +1,11 @@
 
 "use client";
-
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input"; 
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { activateUser, getcalendarEvents } from "./services";
-
 interface Event {
   id: string;
   summary: string;
@@ -15,14 +13,7 @@ interface Event {
   end: { dateTime?: string; date?: string };
 }
 
-interface ApiResponse {
-  message: string;
-  user?: { email: string; phoneNumber: string; isActivated: boolean };
-  error?: string;
-}
-
 export default function Dashboard() {
-  const [events, setEvents] = useState<Event[]>([]);
   const [phoneNumber, setPhoneNumber] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [userEmail] = useState<string>("user@example.com"); // Replace with actual user email (e.g., from auth context)
@@ -37,11 +28,10 @@ export default function Dashboard() {
   const handlePhoneNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setPhoneNumber(e.target.value);
   };
-  const {mutate}=useMutation({mutationFn:activateUser})
-
+  const {mutate}=useMutation({mutationFn:activateUser,onSuccess:()=>setIsSubmitting(false)})
   const handleSubmit = async (e: React.FormEvent) => {
   e.preventDefault();
-
+  setIsSubmitting(true)
   if (!phoneNumber || phoneNumber.trim() === "") {
     alert("📞 Please enter a phone number");
     return;
@@ -51,14 +41,11 @@ export default function Dashboard() {
     alert("⚠️ Invalid phone number format. Example: +919876543210");
     return;
   }
-
   mutate({ phoneNumber });
 };
-
   return (
     <div className="min-h-screen bg-gray-100 p-8 flex flex-col items-center space-y-8">
       <h1 className="text-4xl font-bold text-center text-gray-800">Dashboard</h1>
-
       <form onSubmit={handleSubmit} className="flex gap-4 items-center">
         <Input
           type="text"
@@ -81,7 +68,7 @@ export default function Dashboard() {
       {error && <p className="text-red-500">Failed to load events: {error.message}</p>}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-4xl">
-        {events.map((event) => (
+        {data?.length>0?data?.map((event) => (
           <Card
             key={event.id}
             className="bg-white border border-gray-200 hover:shadow-lg transform transition-all"
@@ -106,7 +93,7 @@ export default function Dashboard() {
               </p>
             </CardContent>
           </Card>
-        ))}
+        )):<p className="text-red-500">No Events found</p>}
       </div>
     </div>
   );
